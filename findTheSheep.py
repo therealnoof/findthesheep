@@ -12,6 +12,7 @@ from datetime import datetime
 import os
 import sys
 import time
+import subprocess
 
 class NetworkScanner:
     def __init__(self, subnet, output_file, num_threads=50, timeout=1):
@@ -37,7 +38,7 @@ class NetworkScanner:
                 sock.settimeout(self.timeout)
                 result = sock.connect_ex((str(ip), 80))
                 sock.close()
-                
+
                 if result == 0 or self.ping_host(str(ip)):
                     ports = self.scan_ports(ip)
                     if ports:
@@ -45,37 +46,56 @@ class NetworkScanner:
                             self.results.append((str(ip), ports))
                             self.active_hosts += 1
                             print(f"Found open ports on {ip}")
-            except:
+            except (socket.error, OSError) as e:
+                # Network-related errors are expected during scanning
                 pass
+            except Exception as e:
+                # Log unexpected errors but continue scanning
+                print(f"Unexpected error scanning {ip}: {e}")
                 
             self.queue.task_done()
 
     def ping_host(self, ip):
         """Use system ping to check if host is up"""
-        response = os.system(f"ping -c 1 -W 1 {ip} > /dev/null 2>&1")
-        return response == 0
+        try:
+            result = subprocess.run(
+                ['ping', '-c', '1', '-W', '1', ip],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=2
+            )
+            return result.returncode == 0
+        except subprocess.TimeoutExpired:
+            return False
+        except Exception:
+            return False
     
     def scan_ports(self, ip):
         """Scan ports 1-1024 on a given IP"""
         open_ports = []
-        
+
         for port in range(1, 1025):
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             sock.settimeout(self.timeout)
-            
+
             try:
                 result = sock.connect_ex((str(ip), port))
                 if result == 0:
                     try:
                         service = socket.getservbyport(port)
-                    except:
+                    except OSError:
+                        # Service name not found for this port
                         service = "unknown"
                     open_ports.append((port, service))
-            except:
+            except (socket.error, OSError):
+                # Network errors are expected during port scanning
                 pass
+            except Exception as e:
+                # Log unexpected errors but continue
+                print(f"Unexpected error scanning port {port} on {ip}: {e}")
             finally:
                 sock.close()
-                
+
         return open_ports if open_ports else None
 
     def scan(self):

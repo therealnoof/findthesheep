@@ -73,14 +73,14 @@ def post_file(remote_url, full_path):
 def main():
     current_directory = os.getcwd()
     full_path = os.path.join(current_directory, file_name)
-    
+
     try:
         create_file(file_name)
-        
-        # Loop every 10 minutes
+
+        # Loop every 30 seconds
         while True:
             post_file(remote_url, full_path)
-            time.sleep(600)  # Sleep for 10 minutes (600 seconds)
+            time.sleep(30)  # Sleep for 30 seconds
 
     except Exception as e:
         print(f"An unexpected error occurred: {e}")
