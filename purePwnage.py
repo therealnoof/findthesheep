@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#This is a simulation script to create a text file with company secrets and then encrypts it. This could simulate a Ransoomware attack. The script also dumps a ransom note for the admin.
+#This is a simulation script to create a text file with company secrets and then encrypts it. This could simulate a Ransomware attack. The script also dumps a ransom note for the admin.
 #Make sure to apt install cryptography on the system
 #If this is a new system, chmod the file: chmod +x purePwnage.py
 
@@ -95,7 +95,7 @@ def main():
     create_ransom_note()
 
     print(f"Encrypted File: {ENCRYPTED_FILE}")
-    print(f"Ransome Note: {RANSOM_NOTE}")
+    print(f"Ransom Note: {RANSOM_NOTE}")
 
 if __name__ == "__main__":
     main()
